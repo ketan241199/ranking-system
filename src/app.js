@@ -1,4 +1,5 @@
 import express from 'express';
+import cors from 'cors';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './config/swagger.js';
 import testRoutes from './routes/testRoutes.js';
@@ -7,6 +8,7 @@ import { errorErrorResponse } from './utils/response.js';
 
 const app = express();
 
+app.use(cors());
 app.use(express.json());
 
 // Swagger API Documentation
