@@ -1,10 +1,10 @@
 import "dotenv/config";
 
 import app from "./app.js";
-import { initCronJobs } from "./cron/index.js";
+// import { initCronJobs } from "./cron/index.js";
 
-// Initialize cron orchestrator
-initCronJobs();
+// Initialize cron orchestrator (commented out for now)
+// initCronJobs();
 
 const PORT = process.env.PORT || 3000;
 
