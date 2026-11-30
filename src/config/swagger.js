@@ -1,5 +1,30 @@
 import swaggerJsdoc from 'swagger-jsdoc';
 
+const isProduction = Boolean(process.env.RENDER || process.env.NODE_ENV === 'production');
+const renderUrl = process.env.RENDER_EXTERNAL_URL || 'https://ranking-system-onhf.onrender.com';
+
+const servers = isProduction
+  ? [
+      {
+        url: renderUrl,
+        description: 'Production Server'
+      },
+      {
+        url: `http://localhost:${process.env.PORT || 3000}`,
+        description: 'Local Development'
+      }
+    ]
+  : [
+      {
+        url: `http://localhost:${process.env.PORT || 3000}`,
+        description: 'Local Development'
+      },
+      {
+        url: 'https://ranking-system-onhf.onrender.com',
+        description: 'Production Server'
+      }
+    ];
+
 const options = {
   definition: {
     openapi: '3.0.0',
@@ -8,12 +33,7 @@ const options = {
       version: '1.0.0',
       description: 'API documentation for the Ranking System backend service'
     },
-    servers: [
-      {
-        url: '/',
-        description: 'Current Server'
-      }
-    ],
+    servers,
     components: {
       securitySchemes: {
         bearerAuth: {
