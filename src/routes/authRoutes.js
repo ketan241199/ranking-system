@@ -1,93 +1,85 @@
 import express from "express";
-
 import {
-    register,
-    login,
-    getMe,
-} from '../controllers/authController.js';
-
+  registry,
+  ApiResponseSchema,
+  ErrorResponseSchema
+} from "../config/swagger.js";
+import { registerSchema, loginSchema } from "../validators/authValidator.js";
+import { validate } from "../middleware/validateMiddleware.js";
 import { authenticate } from "../middleware/authMiddleware.js";
+import { register, login, getMe } from "../controllers/authController.js";
 
 const router = express.Router();
 
-/**
- * @openapi
- * /api/auth/register:
- *   post:
- *     summary: Register a new user
- *     tags: [Auth]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             $ref: '#/components/schemas/RegisterRequest'
- *     responses:
- *       201:
- *         description: User registered successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ApiResponse'
- *       400:
- *         description: Validation or registration error
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
- */
-router.post("/register", register);
+registry.registerPath({
+  method: "post",
+  path: "/api/auth/register",
+  tags: ["Auth"],
+  summary: "Register a new user",
+  request: {
+    body: {
+      required: true,
+      content: {
+        "application/json": { schema: registerSchema }
+      }
+    }
+  },
+  responses: {
+    201: {
+      description: "User registered successfully",
+      content: { "application/json": { schema: ApiResponseSchema } }
+    },
+    400: {
+      description: "Validation or registration error",
+      content: { "application/json": { schema: ErrorResponseSchema } }
+    }
+  }
+});
+router.post("/register", validate({ body: registerSchema }), register);
 
-/**
- * @openapi
- * /api/auth/login:
- *   post:
- *     summary: Log in an existing user
- *     tags: [Auth]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             $ref: '#/components/schemas/LoginRequest'
- *     responses:
- *       200:
- *         description: Login successful
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ApiResponse'
- *       401:
- *         description: Invalid credentials
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
- */
-router.post("/login", login);
+registry.registerPath({
+  method: "post",
+  path: "/api/auth/login",
+  tags: ["Auth"],
+  summary: "Log in an existing user",
+  request: {
+    body: {
+      required: true,
+      content: {
+        "application/json": { schema: loginSchema }
+      }
+    }
+  },
+  responses: {
+    200: {
+      description: "Login successful",
+      content: { "application/json": { schema: ApiResponseSchema } }
+    },
+    401: {
+      description: "Invalid credentials",
+      content: { "application/json": { schema: ErrorResponseSchema } }
+    }
+  }
+});
+router.post("/login", validate({ body: loginSchema }), login);
 
-/**
- * @openapi
- * /api/auth/me:
- *   get:
- *     summary: Get current authenticated user profile
- *     tags: [Auth]
- *     security:
- *       - bearerAuth: []
- *     responses:
- *       200:
- *         description: User profile retrieved successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ApiResponse'
- *       401:
- *         description: Unauthorized - missing or invalid token
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
- */
+registry.registerPath({
+  method: "get",
+  path: "/api/auth/me",
+  tags: ["Auth"],
+  summary: "Get current authenticated user profile",
+  security: [{ bearerAuth: [] }],
+  responses: {
+    200: {
+      description: "User profile retrieved successfully",
+      content: { "application/json": { schema: ApiResponseSchema } }
+    },
+    401: {
+      description: "Unauthorized - missing or invalid token",
+      content: { "application/json": { schema: ErrorResponseSchema } }
+    }
+  }
+});
 router.get("/me", authenticate, getMe);
 
 export default router;

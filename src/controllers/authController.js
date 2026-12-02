@@ -1,22 +1,15 @@
 import { supabase } from "../config/supabase.js";
 import { supabaseAuth } from "../config/supabaseAuth.js";
-import { registerSchema, loginSchema } from "../validators/authValidator.js";
 import { sendResponse, sendError } from "../utils/response.js";
 
 /**
  * Register a new user
- * 1. Validates input
- * 2. Creates auth credentials in Supabase Auth
- * 3. Creates application user profile in public.users
+ * 1. Creates auth credentials in Supabase Auth
+ * 2. Creates application user profile in public.users
  */
 export const register = async (req, res, next) => {
   try {
-    const validation = registerSchema.safeParse(req.body);
-    if (!validation.success) {
-      return sendError(res, 400, "Validation failed", validation.error.issues);
-    }
-
-    const { name, email, password } = validation.data;
+    const { name, email, password } = req.validated.body;
 
     // Create auth account
     const { data: authData, error: authError } = await supabaseAuth.auth.signUp({
@@ -62,12 +55,7 @@ export const register = async (req, res, next) => {
  */
 export const login = async (req, res, next) => {
   try {
-    const validation = loginSchema.safeParse(req.body);
-    if (!validation.success) {
-      return sendError(res, 400, "Validation failed", validation.error.issues);
-    }
-
-    const { email, password } = validation.data;
+    const { email, password } = req.validated.body;
 
     const { data: authData, error: authError } =
       await supabaseAuth.auth.signInWithPassword({
